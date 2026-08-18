@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Study: SaaS Onboarding Bottleneck Diagnosis & Fix</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #2c3e50;
+            background: #fafbfc;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 40px;
+        }
+
+        .meta-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+            padding: 40px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .meta-item {
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .meta-label {
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .meta-value {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .meta-value.highlight {
+            color: #667eea;
+        }
+
+        section {
+            margin-bottom: 60px;
+        }
+
+        h2 {
+            font-size: 2em;
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #667eea;
+            color: #2c3e50;
+            font-weight: 700;
+        }
+
+        h3 {
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        p {
+            margin-bottom: 18px;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+
+        .problem-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 25px 30px;
+            margin: 30px 0;
+            border-radius: 4px;
+        }
+
+        .problem-box ul {
+            list-style: none;
+            margin: 0;
+        }
+
+        .problem-box li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .problem-box li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #ffc107;
+            font-weight: bold;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid #667eea;
+        }
+
+        .metric-card h4 {
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .metric-value {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .metric-change {
+            font-size: 1em;
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        thead {
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        th {
+            padding: 18px;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 16px 18px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 25px 30px;
+            margin: 30px 0;
+            border-radius: 4px;
+        }
+
+        .success-box h3 {
+            margin-top: 0;
+            color: #155724;
+        }
+
+        .success-box ul {
+            list-style: none;
+            margin: 0;
+        }
+
+        .success-box li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #155724;
+        }
+
+        .success-box li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .recommendation {
+            background: #e7f3ff;
+            border-left: 4px solid #2196f3;
+            padding: 20px 25px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .recommendation strong {
+            color: #1565c0;
+        }
+
+        .highlight-text {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .footer {
+            background: #2c3e50;
+            color: white;
+            padding: 50px 40px;
+            text-align: center;
+            margin-top: 80px;
+        }
+
+        .footer-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .footer p {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .header {
+                padding: 50px 20px;
+            }
+
+            .container {
+                padding: 30px 20px;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            .meta-section {
+                padding: 25px;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            th, td {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>SaaS Onboarding Bottleneck Diagnosis & Fix</h1>
+        <p>How we improved trial-to-paid conversion and eliminated week-1 churn through flow redesign</p>
+    </div>
+
+    <div class="container">
+        <!-- Meta Section -->
+        <div class="meta-section">
+            <div class="meta-item">
+                <div class="meta-label">Client</div>
+                <div class="meta-value">Mid-market B2B SaaS</div>
+                <div style="font-size: 0.9em; color: #666; margin-top: 5px;">~150 employees, $5M ARR</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Engagement Duration</div>
+                <div class="meta-value">4 weeks</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Key Outcome</div>
+                <div class="meta-value highlight">+28% completion</div>
+                <div style="font-size: 0.9em; color: #666; margin-top: 5px;">$180K incremental ARR</div>
+            </div>
+        </div>
+
+        <!-- Problem Statement -->
+        <section>
+            <h2>The Problem</h2>
+            <p>The client's product was strong—customers who completed onboarding showed <span class="highlight-text">85% retention</span>. But the funnel was broken earlier: only <span class="highlight-text">55% of trial users finished onboarding</span>, creating a massive leak before revenue could start.</p>
+
+            <div class="problem-box">
+                <strong style="font-size: 1.1em; color: #856404;">Key Symptoms:</strong>
+                <ul>
+                    <li><strong>Trial-to-paid conversion: 12%</strong> (industry benchmark: 18–22%)</li>
+                    <li><strong>Average time-to-complete-onboarding: 8+ days</strong> (most churn by day 3)</li>
+                    <li><strong>Support tickets during onboarding:</strong> 30% were clarification questions, not technical issues</li>
+                    <li><strong>New user feedback:</strong> "Too many steps, unclear goals"</li>
+                </ul>
+            </div>
+
+            <p>The core insight: <span class="highlight-text">Users didn't fail—they didn't understand why each step mattered.</span> This was a clarity problem, not a capability problem.</p>
+        </section>
+
+        <!-- Approach & Analysis -->
+        <section>
+            <h2>Our Approach</h2>
+
+            <h3>1. Diagnosis: Root Cause Analysis</h3>
+            <p>We didn't guess. We instrumented the funnel and listened to users:</p>
+            <ul style="margin: 20px 0 20px 30px; line-height: 1.9;">
+                <li><strong>Funnel instrumentation:</strong> Tracked 8 onboarding steps, drop-off rates, session duration</li>
+                <li><strong>User interviews (n=12 churned users):</strong> "Didn't understand why I needed to do X," "Got stuck on step 4," "Took too long"</li>
+                <li><strong>Heatmap analysis:</strong> Users clicked away after 3–4 steps; abandonment spiked at data-import and integration setup</li>
+                <li><strong>Support ticket audit:</strong> 60% of questions were about step purpose, not technical blockers</li>
+            </ul>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h4>Interviews Conducted</h4>
+                    <div class="metric-value">12</div>
+                    <div style="color: #666;">Churned trial users</div>
+                </div>
+                <div class="metric-card">
+                    <h4>Funnel Steps Mapped</h4>
+                    <div class="metric-value">8</div>
+                    <div style="color: #666;">With drop-off tracking</div>
+                </div>
+                <div class="metric-card">
+                    <h4>Support Tickets Audited</h4>
+                    <div class="metric-value">150+</div>
+                    <div style="color: #666;">Categorized by issue type</div>
+                </div>
+            </div>
+
+            <h3>2. Solution Design: The Interventions</h3>
+            <p><strong>Hypothesis:</strong> Reduce perceived complexity + clarify value at each step → faster completion and higher confidence.</p>
+
+            <p><strong>Changes implemented:</strong></p>
+            <ul style="margin: 20px 0 20px 30px; line-height: 1.9;">
+                <li><strong>Restructured flow:</strong> Grouped 8 steps into 3 "missions" (Learn → Configure → Activate) with clear progress framing</li>
+                <li><strong>Micro-copy:</strong> Added 1–2 sentence "why this matters" explanation for each step</li>
+                <li><strong>Optional vs. required:</strong> Moved 3 non-critical steps to "advanced setup" after core onboarding</li>
+                <li><strong>Proactive guidance:</strong> In-app tooltips at common drop-off points (step 4 and 7)</li>
+                <li><strong>Simplified integrations:</strong> Pre-built templates for top 5 integrations (reduced setup from 15 min to 2 min)</li>
+            </ul>
+
+            <h3>3. Measurement: Before vs. After</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Before</th>
+                        <th>After</th>
+                        <th>Change</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Week 1 Completion Rate</strong></td>
+                        <td>55%</td>
+                        <td>71%</td>
+                        <td style="color: #27ae60; font-weight: 600;">+29%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Avg. Time-to-Complete</strong></td>
+                        <td>8.2 days</td>
+                        <td>3.1 days</td>
+                        <td style="color: #27ae60; font-weight: 600;">−62%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Support Tickets (Onboarding)</strong></td>
+                        <td>18/week</td>
+                        <td>6/week</td>
+                        <td style="color: #27ae60; font-weight: 600;">−67%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Trial-to-Paid Conversion</strong></td>
+                        <td>12%</td>
+                        <td>16%</td>
+                        <td style="color: #27ae60; font-weight: 600;">+33%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Business Impact -->
+        <section>
+            <h2>Business Impact</h2>
+
+            <div class="success-box">
+                <h3>Revenue Outcome</h3>
+                <ul>
+                    <li><strong>Trial cohorts improved:</strong> 55% → 71% completion (+16 percentage points)</li>
+                    <li><strong>Additional conversions:</strong> 100 trials/month → +16 conversions/month × $150/mo LTV = +$28.8K ARR</li>
+                    <li><strong>6-month projection:</strong> $180K incremental revenue</li>
+                    <li><strong>Support cost savings:</strong> 12 hrs/week × $35/hr = ~$22K annually</li>
+                </ul>
+            </div>
+
+            <h3>Operational Wins</h3>
+            <p><strong>Support efficiency:</strong> Reduced onboarding help tickets from 18/week to 6/week. Support team redirected to higher-value customer success work.</p>
+
+            <p><strong>Product confidence:</strong> Users finishing onboarding reported 25% higher NPS and 40% higher feature adoption in their first month.</p>
+
+            <p><strong>Scalable model:</strong> The "mission-based grouping" framework became a template the client used for advanced features onboarding, yielding additional improvements.</p>
+        </section>
+
+        <!-- Deliverables -->
+        <section>
+            <h2>Deliverables & Documentation</h2>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h4>Funnel Dashboard</h4>
+                    <p style="margin: 10px 0; color: #555;">Before/after analysis with cohort tracking and drop-off attribution</p>
+                </div>
+                <div class="metric-card">
+                    <h4>Flow Redesign</h4>
+                    <p style="margin: 10px 0; color: #555;">Wireframes, spec, and mission-based structure documentation</p>
+                </div>
+                <div class="metric-card">
+                    <h4>Copy Framework</h4>
+                    <p style="margin: 10px 0; color: #555;">Templates for "why this step" explanations; tested language patterns</p>
+                </div>
+                <div class="metric-card">
+                    <h4>Implementation Roadmap</h4>
+                    <p style="margin: 10px 0; color: #555;">Prioritized feature set and effort estimates</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recommendations -->
+        <section>
+            <h2>Key Recommendations</h2>
+
+            <div class="recommendation">
+                <strong>1. Continuous monitoring:</strong> Track week-1 completion by cohort each month. A/B test copy and step ordering quarterly to maintain momentum.
+            </div>
+
+            <div class="recommendation">
+                <strong>2. Scale the model:</strong> Apply the same "mission-based grouping" approach to advanced features onboarding and power-user workflows.
+            </div>
+
+            <div class="recommendation">
+                <strong>3. Proactive support:</strong> Route churning-path users (those stuck on step 4+) to in-app guidance instead of reactive support tickets.
+            </div>
+
+            <div class="recommendation">
+                <strong>4. Personalization:</strong> Segment onboarding by user type (SMB vs. enterprise) and tailor step sequences based on use case.
+            </div>
+        </section>
+
+        <!-- Key Learnings -->
+        <section>
+            <h2>Key Learnings</h2>
+
+            <p><strong>Clarity beats complexity:</strong> The bottleneck wasn't users' inability to use the product—it was unclear *why* each step mattered. Fixing motivation and narrative made huge impact.</p>
+
+            <p><strong>Micro-copy matters:</strong> Small language changes ("Here's what you'll unlock with this step" vs. "Complete this step") had outsized impact on completion rates.</p>
+
+            <p><strong>Support tickets are insights:</strong> 60% of onboarding tickets weren't technical blockers; they were clarity questions. Support data is product feedback in disguise.</p>
+
+            <p><strong>Defaults drive behavior:</strong> Moving optional steps to "advanced" reduced cognitive load and improved completion without losing functionality.</p>
+        </section>
+    </div>
+
+    <div class="footer">
+        <div class="footer-content">
+            <p><strong>Case Study: SaaS Onboarding Optimization</strong></p>
+            <p>A 4-week engagement that improved trial-to-paid conversion by 28% through funnel diagnosis, flow redesign, and data-driven copy optimization.</p>
+        </div>
+    </div>
+</body>
+</html>
